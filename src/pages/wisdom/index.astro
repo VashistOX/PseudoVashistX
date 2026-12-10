@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import { LESSONS } from '../../lib/engine.js';
+import { slugify } from '../../lib/notes.js';
+const items = Object.entries(LESSONS);
+---
+<Base title="Ancient Indian Ideas as Pseudocode" description="Four short lessons that turn ideas from Pingala, Virahanka and Hemachandra, Baudhayana and Aryabhata into pseudocode you can run and step through." >
+  <div class="wrap">
+    <header class="page-head">
+      <h1>Ancient ideas, written as code you can run</h1>
+      <p class="lede">Each lesson pairs a short story with a pseudocode program. Run it, then step through it to see how the idea works.</p>
+    </header>
+    <div class="list-rows">
+      {items.map(([name, [story]], i) => (
+        <a href={`/wisdom/${slugify(name)}/`}>
+          <span class="no">{i + 1}</span><span class="t">{name}</span><span class="go" aria-hidden="true">Open</span>
+          <span class="d">{story.split('. ')[0]}.</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</Base>

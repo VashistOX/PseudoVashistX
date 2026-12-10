@@ -1,0 +1,9 @@
+---
+import { OWNER } from '../lib/site.js';
+---
+{OWNER.email || OWNER.youtube ? (
+  <p>
+    {OWNER.email && <>Email: <a href={`mailto:${OWNER.email}`}>{OWNER.email}</a>. </>}
+    {OWNER.youtube && <>You can also reach us on the <a href={OWNER.youtube} rel="noopener">VashistX YouTube channel</a>.</>}
+  </p>
+) : null}

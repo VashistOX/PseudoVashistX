@@ -1,0 +1,45 @@
+---
+import Base from '../../layouts/Base.astro';
+import { LESSONS, runSync, highlightLine } from '../../lib/engine.js';
+import { slugify } from '../../lib/notes.js';
+
+export function getStaticPaths() {
+  return Object.keys(LESSONS).map((name, i) => ({ params: { slug: slugify(name) }, props: { name, i } }));
+}
+const { name, i } = Astro.props;
+const [story, code] = LESSONS[name];
+const output = runSync(code, []);
+const names = Object.keys(LESSONS);
+const prev = names[i - 1], next = names[i + 1];
+const url = new URL(`/wisdom/${slugify(name)}/`, Astro.site).href;
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Wisdom', item: new URL('/wisdom/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name, item: url }] },
+  { '@context': 'https://schema.org', '@type': 'LearningResource', name, description: story, learningResourceType: 'Lesson', educationalLevel: 'Beginner', inLanguage: 'en', url },
+];
+---
+<Base title={name} description={story.split('. ').slice(0, 2).join('. ').replace(/\.?$/, '.')} jsonLd={jsonLd}>
+  <div class="wrap narrow">
+    <header class="page-head">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/wisdom/">Wisdom</a><span aria-hidden="true">/</span><span>Lesson {i + 1}</span></nav>
+      <h1>{name}</h1>
+      <p class="lede">{story}</p>
+      <div class="try">
+        <a class="btn primary" href={`/app/?lesson=${i}`}>Run it in the editor</a>
+      </div>
+    </header>
+    <div class="prose">
+      <h2>The program</h2>
+      <pre class="code"><code set:html={code.trim().split('\n').map(highlightLine).join('\n')} /></pre>
+      <h2>What it prints</h2>
+      <div class="out-block">{output.join('\n')}</div>
+      <p>Open it in the editor and press Step to watch each line run. Change a number and run it again to see what changes.</p>
+    </div>
+    <nav class="pager" aria-label="More lessons">
+      {prev ? <a href={`/wisdom/${slugify(prev)}/`}><small>Previous</small><strong>{prev}</strong></a> : <span />}
+      {next ? <a href={`/wisdom/${slugify(next)}/`} style="text-align:right"><small>Next</small><strong>{next}</strong></a> : <span />}
+    </nav>
+  </div>
+</Base>

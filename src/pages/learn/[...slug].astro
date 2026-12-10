@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('learn')).sort((a, b) => a.data.order - b.data.order);
+  return posts.map((post, i) => ({ params: { slug: post.id }, props: { post, prev: posts[i - 1], next: posts[i + 1] } }));
+}
+const { post, prev, next } = Astro.props;
+const { Content } = await render(post);
+const url = new URL(`/learn/${post.id}/`, Astro.site).href;
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Learn', item: new URL('/learn/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: post.data.title, item: url }] },
+  { '@context': 'https://schema.org', '@type': 'TechArticle', headline: post.data.title, description: post.data.description, dateModified: post.data.updated.toISOString(), inLanguage: 'en', author: { '@type': 'Organization', name: 'VashistX' }, mainEntityOfPage: url },
+];
+---
+<Base title={post.data.title} description={post.data.description} type="article" jsonLd={jsonLd}>
+  <div class="wrap narrow">
+    <header class="page-head">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/learn/">Learn</a></nav>
+      <h1>{post.data.title}</h1>
+      <p class="lede">{post.data.description}</p>
+    </header>
+    <article class="prose"><Content /></article>
+    <div class="try"><a class="btn primary" href={post.data.example !== undefined ? `/app/?example=${post.data.example}` : '/app/'}>Try it in the editor</a><a class="btn" href="/challenges/">Practise with a challenge</a></div>
+    <nav class="pager" aria-label="More guides">
+      {prev ? <a href={`/learn/${prev.id}/`}><small>Previous</small><strong>{prev.data.title}</strong></a> : <span />}
+      {next ? <a href={`/learn/${next.id}/`} style="text-align:right"><small>Next</small><strong>{next.data.title}</strong></a> : <span />}
+    </nav>
+  </div>
+</Base>

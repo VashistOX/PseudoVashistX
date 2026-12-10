@@ -1,0 +1,18 @@
+---
+import Mark from './Mark.astro';
+import { SITE, OWNER } from '../lib/site.js';
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <a class="brand" href="/"><Mark size={26} /><span>Pseudo VashistX</span></a>
+        <p style="margin-top:.9rem;max-width:34ch">A free pseudocode editor for students. Write your logic first, then watch it run. {SITE.tagline}</p>
+      </div>
+      <div><h2>Practise</h2><ul><li><a href="/app/">Editor</a></li><li><a href="/challenges/">35 challenges</a></li><li><a href="/wisdom/">Wisdom lessons</a></li></ul></div>
+      <div><h2>Learn</h2><ul><li><a href="/learn/what-is-pseudocode/">What is pseudocode?</a></li><li><a href="/learn/pseudocode-examples/">Pseudocode examples</a></li><li><a href="/learn/how-to-write-pseudocode/">How to write pseudocode</a></li><li><a href="/learn/oop-in-pseudocode/">OOP in pseudocode</a></li></ul></div>
+      <div><h2>Site</h2><ul><li><a href="/about/">About VashistX</a></li>{OWNER.youtube && <li><a href={OWNER.youtube} rel="noopener">YouTube channel</a></li>}<li><a href="/learn/">All articles</a></li><li><a href="/sitemap-index.xml">Sitemap</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© {OWNER.year} {OWNER.brand}. All rights reserved. Your code stays in your browser.</span><nav class="legal-links" aria-label="Legal"><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/disclaimer/">Disclaimer</a><a href="/about/">About</a></nav></div>
+  </div>
+</footer>

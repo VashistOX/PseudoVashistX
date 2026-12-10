@@ -1,0 +1,43 @@
+---
+import Legal from '../layouts/Legal.astro';
+import Contact from '../components/Contact.astro';
+import { OWNER } from '../lib/site.js';
+---
+<Legal title="Terms of Use" description="The simple rules for using Pseudo VashistX: your code is yours, the site and the VashistX brand belong to its creator, and the tool is provided as is." path="/terms/">
+  <p>By using Pseudo VashistX ("the site"), you agree to these terms. If you do not agree, please do not use the site. The site is published by {OWNER.publisher} under the {OWNER.brand} brand.</p>
+
+  <h2>1. Free to use for learning</h2>
+  <p>The site is free and meant for learning logic and pseudocode. You may use it for personal study, teaching and practice.</p>
+
+  <h2>2. Your code is yours</h2>
+  <p>You keep all rights to the programs you write. They run in your browser and are not sent to us. We do not claim any rights over them. Browsers can lose local storage, so keep your own copy of anything important (use Copy code or Download).</p>
+
+  <h2>3. Our content and brand</h2>
+  <p>The site's design, text, lessons, challenges, solutions, flowchart drawings, logo, and the names "{OWNER.brand}", "Pseudo VashistX" and the line "Ancient Wisdom. Modern Code." belong to {OWNER.publisher}. All rights are reserved.</p>
+  <ul>
+    <li>You may link to any page, and quote short excerpts with a clear credit and link back.</li>
+    <li>Please do not copy the site or large parts of it, present it as your own, or use the {OWNER.brand} name or logo in a way that suggests we endorse you or your product.</li>
+    <li>Challenge solutions are there to help you learn. Follow your school's or university's rules on academic honesty before you submit any work.</li>
+  </ul>
+
+  <h2>4. Fair use of the site</h2>
+  <p>Please do not attack, overload or try to break the site, scrape it in a way that harms it, or use it for anything unlawful or harmful.</p>
+
+  <h2>5. Provided as is</h2>
+  <p>The site and its interpreter are provided "as is" and "as available". We test them carefully, but we do not promise that they are error-free, always available, or that every program will behave the way another pseudocode system or exam board expects. Do not rely on the site for exam results, grading or any decision that matters.</p>
+
+  <h2>6. Limit of liability</h2>
+  <p>To the extent the law allows, {OWNER.publisher} is not liable for any loss or damage that comes from using the site, including lost programs or data. Nothing in these terms limits any right you have by law that cannot be limited.</p>
+
+  <h2>7. Other websites</h2>
+  <p>The site links to other websites, including YouTube. We are not responsible for their content or terms.</p>
+
+  <h2>8. Changes</h2>
+  <p>We may change the site or these terms from time to time. The date at the top shows when they last changed. Using the site after a change means you accept the new terms.</p>
+
+  <h2>9. Governing law</h2>
+  <p>These terms are governed by the laws of {OWNER.jurisdiction}, and the courts there have jurisdiction, unless the law where you live says otherwise.</p>
+
+  <h2>10. Contact</h2>
+  <Contact />
+</Legal>

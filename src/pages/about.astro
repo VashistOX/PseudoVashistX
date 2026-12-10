@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import Contact from '../components/Contact.astro';
+import { OWNER, SITE } from '../lib/site.js';
+const url = new URL('/about/', Astro.site).href;
+const org = { '@context': 'https://schema.org', '@type': 'Organization', name: OWNER.brand, url: Astro.site.href, slogan: SITE.tagline, ...(OWNER.youtube ? { sameAs: [OWNER.youtube] } : {}) };
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'AboutPage', name: `About ${OWNER.brand}`, url, inLanguage: 'en', about: { '@type': 'Organization', name: OWNER.brand } },
+  org,
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: Astro.site.href },
+    { '@type': 'ListItem', position: 2, name: 'About', item: url }] },
+];
+---
+<Base title={`About ${OWNER.brand}`} description="Pseudo VashistX is a free pseudocode editor made by the VashistX YouTube channel. Ancient Wisdom. Modern Code." jsonLd={jsonLd}>
+  <div class="wrap narrow">
+    <header class="page-head">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>About</span></nav>
+      <h1>About VashistX</h1>
+      <p class="lede">{SITE.tagline}</p>
+    </header>
+    <article class="prose">
+      <p>VashistX is an educational YouTube channel for students who want to understand programming, not just copy it. It is named after Maharishi Vashisht and built on one idea: modern computer science becomes easier when you see the old ideas it grew from.</p>
+      <p>The channel teaches programming fundamentals, Python, Git and GitHub, AI and machine learning, and mathematics, and links each idea to ancient Indian knowledge systems where the link is real. It launched on 11 June 2026.</p>
+
+      <h2>Why Pseudo VashistX exists</h2>
+      <p>Good programmers work out the logic first and write the syntax second. Pseudo VashistX is a place to do that: write plain steps, run them, step through them line by line and check them against test cases. It is free, it works in your browser, and your code stays on your device.</p>
+
+      <h2>Watch and learn</h2>
+      <p>The lessons on this site go hand in hand with the videos.</p>
+      {OWNER.youtube && <p><a class="btn primary" href={OWNER.youtube} rel="noopener">Visit the VashistX YouTube channel</a></p>}
+
+      <h2>Contact</h2>
+      <Contact />
+
+      <h2>Legal</h2>
+      <p><a href="/privacy/">Privacy Policy</a>, <a href="/terms/">Terms of Use</a> and <a href="/disclaimer/">Disclaimer</a>.</p>
+    </article>
+  </div>
+</Base>

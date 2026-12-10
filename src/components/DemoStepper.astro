@@ -1,0 +1,107 @@
+---
+import { Interpreter, highlightLine } from '../lib/engine.js';
+
+// The frames are produced by the real interpreter at build time, so the demo can never drift from the editor.
+const lines = ['total = 0', 'FOR i FROM 1 TO 4', '    total = total + i', 'END FOR', 'PRINT total'];
+const out = [];
+const it = new Interpreter(t => out.push(t));
+it.stepping = true;
+const snap = env => Object.fromEntries(Object.entries(env).map(([k, v]) => [k, String(v)]));
+const frames = [];
+const g = it.run(lines.join('\n'));
+for (let r = g.next(); !r.done; r = g.next()) {
+  if (r.value.type === 'step') frames.push({ line: r.value.line, vars: snap(r.value.env), out: [...out] });
+}
+frames.push({ line: 0, vars: snap(it.globals), out: [...out] });
+const start = 4;
+const f = frames[start];
+---
+<div class="demo" data-demo data-frames={JSON.stringify(frames)} data-start={start}>
+  <div class="demo-top">
+    <span class="demo-file">total.pseudo</span>
+    <span class="demo-count" data-count>Step {start + 1} of {frames.length}</span>
+  </div>
+  <div class="demo-code" role="img" aria-label="A short program that adds the numbers 1 to 4">
+    {lines.map((l, i) => (
+      <div class={`demo-line${i + 1 === f.line ? ' is-current' : ''}`}>
+        <span class="demo-no">{i + 1}</span><span class="demo-src" set:html={highlightLine(l) || ' '} />
+      </div>
+    ))}
+  </div>
+  <div class="demo-panels">
+    <div>
+      <p class="demo-h">Variables</p>
+      <div class="demo-vars" data-vars>
+        {Object.entries(f.vars).map(([k, v]) => <div class="demo-var"><span>{k}</span><span>=</span><b>{v}</b></div>)}
+      </div>
+    </div>
+    <div>
+      <p class="demo-h">Output</p>
+      <pre class="demo-out" data-out>{f.out.join('\n') || ' '}</pre>
+    </div>
+  </div>
+  <div class="demo-ctl">
+    <button type="button" class="btn quiet" data-play>Pause</button>
+    <button type="button" class="btn" data-next>Next step</button>
+  </div>
+</div>
+
+<style is:global>
+  .demo { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; width: 100%; }
+  .demo-top { display: flex; justify-content: space-between; align-items: center; padding: .65rem 1rem; background: var(--panel); border-bottom: 1px solid var(--line); font-size: .85rem; color: var(--ink2); }
+  .demo-file { font-family: var(--font-mono); color: var(--ink); font-weight: 500; }
+  .demo-count { font-variant-numeric: tabular-nums; color: var(--mute); }
+  .demo-code { padding: .7rem 0; font: 500 clamp(.86rem, 1.5vw, 1rem)/2 var(--font-mono); overflow-x: auto; }
+  .demo-line { display: flex; gap: 1rem; padding-inline: 1rem; white-space: pre; box-shadow: inset 0 0 0 transparent; transition: background .25s; }
+  .demo-line.is-current { background: var(--cur); box-shadow: inset 4px 0 0 var(--mari); }
+  .demo-no { width: 1.4ch; text-align: right; color: var(--mute); flex: none; user-select: none; }
+  .demo-src .k { color: var(--kw); font-weight: 600; } .demo-src .n { color: var(--num); } .demo-src .s { color: var(--str); }
+  .demo-panels { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); }
+  .demo-panels > div { padding: .9rem 1rem 1rem; min-width: 0; }
+  .demo-panels > div + div { border-left: 1px solid var(--line); }
+  .demo-h { font: 600 .82rem var(--font-body); color: var(--mute); margin-bottom: .5rem; }
+  .demo-vars { display: grid; align-content: start; gap: .15rem; font: 500 .95rem/1.7 var(--font-mono); min-height: 5.2rem; }
+  .demo-var { display: flex; gap: .6rem; padding: 0 .4rem; margin-inline: -.4rem; border-radius: 6px; }
+  .demo-var span:first-child { color: var(--ink2); min-width: 3ch; }
+  .demo-var.changed { background: var(--cur); }
+  .demo-var.changed b { color: var(--mari-deep); }
+  .demo-out { margin: 0; font: 500 .95rem/1.7 var(--font-mono); color: var(--ink); min-height: 5.2rem; white-space: pre-wrap; }
+  .demo-ctl { display: flex; gap: .5rem; padding: .6rem 1rem .8rem; border-top: 1px solid var(--line); justify-content: flex-end; }
+  .demo-ctl .btn { padding: .4rem .8rem; font-size: .88rem; }
+  @media (max-width: 420px) { .demo-panels { grid-template-columns: 1fr; } .demo-panels > div + div { border-left: 0; border-top: 1px solid var(--line); } }
+</style>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-demo]').forEach(el => {
+    const frames = JSON.parse(el.dataset.frames!);
+    let i = Number(el.dataset.start);
+    let paused = reduce;
+    let visible = true;
+    const lines = [...el.querySelectorAll('.demo-line')];
+    const vars = el.querySelector('[data-vars]')!;
+    const out = el.querySelector('[data-out]')!;
+    const count = el.querySelector('[data-count]')!;
+    const play = el.querySelector<HTMLButtonElement>('[data-play]')!;
+    let prev: Record<string, string> = frames[i].vars;
+    const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const draw = () => {
+      const f = frames[i];
+      lines.forEach((l, k) => l.classList.toggle('is-current', k + 1 === f.line));
+      const keys = Object.keys(f.vars);
+      vars.innerHTML = keys.length
+        ? keys.map(k => `<div class="demo-var${prev[k] !== f.vars[k] ? ' changed' : ''}"><span>${esc(k)}</span><span>=</span><b>${esc(f.vars[k])}</b></div>`).join('')
+        : '<div class="demo-var"><span>Nothing yet</span></div>';
+      out.textContent = f.out.join('\n') || ' ';
+      count.textContent = `Step ${i + 1} of ${frames.length}`;
+      prev = f.vars;
+    };
+    const next = () => { i = (i + 1) % frames.length; if (i === 0) prev = {}; draw(); };
+    const label = () => { play.textContent = paused ? 'Play' : 'Pause'; };
+    play.addEventListener('click', () => { paused = !paused; label(); });
+    el.querySelector('[data-next]')!.addEventListener('click', () => { paused = true; label(); next(); });
+    new IntersectionObserver(e => { visible = e[0].isIntersecting; }).observe(el);
+    setInterval(() => { if (!paused && visible && !document.hidden) next(); }, 1300);
+    label();
+  });
+</script>

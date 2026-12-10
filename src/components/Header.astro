@@ -1,0 +1,33 @@
+---
+import Mark from './Mark.astro';
+import { NAV } from '../lib/site.js';
+const path = Astro.url.pathname;
+const active = href => path.startsWith(href) ? 'page' : undefined;
+---
+<header class="site-header">
+  <div class={`wrap bar${path.startsWith('/app/') ? ' wide' : ''}`}>
+    <a class="brand" href="/" aria-label="Pseudo VashistX, home"><Mark /><span>Pseudo VashistX</span></a>
+    <nav class="site-nav" aria-label="Main">
+      {NAV.map(n => <a href={n.href} aria-current={active(n.href)}>{n.label}</a>)}
+    </nav>
+    <div class="header-actions">
+      <button class="btn quiet icon-btn" type="button" data-theme-toggle aria-label="Switch between light and dark mode">
+        <span data-theme-label>Dark mode</span>
+      </button>
+      {!path.startsWith('/app/') && <a class="btn primary" href="/app/">Open editor</a>}
+    </div>
+  </div>
+</header>
+<script>
+  const root = document.documentElement;
+  const dark = () => (root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
+  const paint = () => document.querySelectorAll('[data-theme-label]').forEach(el => { el.textContent = dark() ? 'Light mode' : 'Dark mode'; });
+  document.querySelectorAll('[data-theme-toggle]').forEach(b => b.addEventListener('click', () => {
+    const next = dark() ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try { localStorage.setItem('pvx.theme', JSON.stringify(next)); } catch (e) {}
+    paint();
+  }));
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paint);
+  paint();
+</script>

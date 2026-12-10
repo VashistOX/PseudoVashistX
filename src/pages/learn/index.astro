@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+const posts = (await getCollection('learn')).sort((a, b) => a.data.order - b.data.order);
+---
+<Base title="Learn Pseudocode" description="Short, practical guides to pseudocode: what it is, how to write it, worked examples, and how it compares with flowcharts and real code.">
+  <div class="wrap">
+    <header class="page-head">
+      <h1>Learn pseudocode</h1>
+      <p class="lede">Short guides with examples you can run. Start at the top and work down, or jump to what you need.</p>
+    </header>
+    <div class="list-rows">
+      {posts.map((p, i) => (
+        <a href={`/learn/${p.id}/`}>
+          <span class="no">{i + 1}</span><span class="t">{p.data.title}</span><span class="go" aria-hidden="true">Read</span>
+          <span class="d">{p.data.description}</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</Base>

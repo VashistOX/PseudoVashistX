@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import { CHALLENGES, runSync, highlightLine } from '../../lib/engine.js';
+import { SOLUTIONS, IDEAS, slugify } from '../../lib/notes.js';
+
+export function getStaticPaths() {
+  return CHALLENGES.map((c, i) => ({ params: { slug: slugify(c.title) }, props: { i } }));
+}
+const { i } = Astro.props;
+const c = CHALLENGES[i];
+const prev = CHALLENGES[i - 1], next = CHALLENGES[i + 1];
+const solution = SOLUTIONS[i];
+const sampleOut = runSync(solution, c.cases[0][0]);
+const multi = c.cases[0][0].length > 1;
+const url = new URL(`/challenges/${slugify(c.title)}/`, Astro.site).href;
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Challenges', item: new URL('/challenges/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: c.title, item: url }] },
+  { '@context': 'https://schema.org', '@type': 'LearningResource', name: `${c.title} in pseudocode`, description: c.task, learningResourceType: 'Practice problem', educationalLevel: 'Beginner', inLanguage: 'en', url },
+];
+---
+<Base title={`${c.title} in Pseudocode`} description={`${c.task} See the test cases, a worked pseudocode solution and run it in your browser.`} jsonLd={jsonLd}>
+  <div class="wrap narrow">
+    <header class="page-head">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/challenges/">Challenges</a><span aria-hidden="true">/</span><span>Problem {i + 1}</span></nav>
+      <h1>{c.title} in pseudocode</h1>
+      <p class="lede">{c.task}</p>
+      <div class="try">
+        <a class="btn primary" href={`/app/?challenge=${i + 1}`}>Solve it in the editor</a>
+      </div>
+    </header>
+
+    <div class="prose">
+      <h2>Test cases</h2>
+      <p>Your program is checked against these.{multi ? ' Values are read with INPUT in the order shown.' : ''}</p>
+      <table>
+        <thead><tr><th>Input</th><th>Expected output</th></tr></thead>
+        <tbody>
+          {c.cases.map(([inp, out]) => <tr><td>{inp.join(', ')}</td><td>{out.join(', ')}</td></tr>)}
+        </tbody>
+      </table>
+
+      <h2>How to think about it</h2>
+      <p>{IDEAS[i]}</p>
+      <p>Try it yourself first. Open the editor, write your answer and press Check answer.</p>
+
+      <h2>Worked solution</h2>
+      <details class="solution">
+        <summary>Show the solution</summary>
+        <pre class="code"><code set:html={solution.split('\n').map(highlightLine).join('\n')} /></pre>
+        <p class="out-label">Output for the first test case ({c.cases[0][0].join(', ')})</p>
+        <div class="out-block">{sampleOut.join('\n')}</div>
+      </details>
+    </div>
+
+    <nav class="pager" aria-label="More problems">
+      {prev ? <a href={`/challenges/${slugify(prev.title)}/`}><small>Previous</small><strong>{prev.title}</strong></a> : <span />}
+      {next ? <a href={`/challenges/${slugify(next.title)}/`} style="text-align:right"><small>Next</small><strong>{next.title}</strong></a> : <span />}
+    </nav>
+  </div>
+</Base>
+
+<style>
+  .solution { margin-top: 1rem; }
+  .solution summary { display: inline-flex; cursor: pointer; padding: .55rem 1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-weight: 550; list-style: none; }
+  .solution summary::-webkit-details-marker { display: none; }
+  .solution summary::after { content: none; }
+  .solution[open] summary { margin-bottom: 1rem; }
+  .solution :global(pre) { margin: 0; }
+</style>

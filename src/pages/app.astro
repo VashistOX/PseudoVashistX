@@ -1,0 +1,99 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/app.css';
+import { SITE } from '../lib/site.js';
+const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebApplication', name: `${SITE.name} editor`, url: new URL('/app/', Astro.site).href, applicationCategory: 'EducationalApplication', operatingSystem: 'Any (web browser)', description: SITE.description, offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' } }];
+---
+<Base title="Online Pseudocode Editor and Runner" description="Write pseudocode and run it in your browser. Step through line by line, see variables change, draw a flowchart and check your answers against test cases. Free, no sign-up." app jsonLd={jsonLd}>
+  <div class="workbench">
+    <nav class="wb-bar" aria-label="Editor toolbar">
+      <div class="grp">
+        <button class="btn" id="newBtn" type="button">New</button>
+        <button class="btn" id="openBtn" type="button">Open</button>
+        <button class="btn" id="saveBtn" type="button" title="Save (Ctrl+S)">Save</button>
+        <button class="btn quiet" id="copyBtn" type="button">Copy</button>
+        <button class="btn quiet" id="dlBtn" type="button">Download</button>
+      </div>
+      <div class="grp">
+        <button class="btn" data-lib="examples" type="button">Examples</button>
+        <button class="btn" data-lib="challenges" type="button">Challenges</button>
+        <button class="btn" data-lib="lessons" type="button">Lessons</button>
+        <button class="btn" id="flowBtn" type="button">Flowchart</button>
+      </div>
+      <label class="check"><input type="checkbox" id="hing"> Hinglish help</label>
+      <div class="grp run-grp">
+        <button class="btn" id="stepBtn" type="button" title="Step through one line (F10)">Step</button>
+        <button class="btn" id="stopBtn" type="button">Stop</button>
+        <button class="btn primary" id="runBtn" type="button" title="Run (F5)">Run <span class="kbd">F5</span></button>
+      </div>
+    </nav>
+
+    <div class="banner" id="banner" hidden>
+      <div class="b-text"><b id="bTitle"></b> <span class="b-task" id="bTask"></span></div>
+      <button class="btn" id="bCheck" type="button">Check answer</button>
+      <button class="btn quiet" id="bNext" type="button" hidden>Next challenge</button>
+      <button class="x" id="bClose" type="button" aria-label="Leave challenge">&times;</button>
+    </div>
+
+    <div class="grid">
+      <section class="pane editor" aria-label="Editor">
+        <div class="pane-h"><span class="fname" id="fname">untitled</span><span class="sp">Pseudocode</span></div>
+        <div class="code">
+          <div class="gut" id="gut" aria-hidden="true"><div id="gutIn"></div></div>
+          <div class="edit">
+            <pre class="hl" id="hl" aria-hidden="true"></pre>
+            <textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" aria-label="Pseudocode editor"></textarea>
+          </div>
+        </div>
+      </section>
+      <div class="side">
+        <section class="pane note" id="notePane" hidden>
+          <div class="pane-h"><span id="noteTitle">Lesson</span><button class="x" id="noteClose" type="button" aria-label="Close lesson">&times;</button></div>
+          <p id="noteText"></p>
+          <p class="more"><a id="noteLink" href="/wisdom/">Read the full lesson</a></p>
+        </section>
+        <section class="pane watch" id="watchPane" hidden>
+          <div class="pane-h"><span>Variables</span><span class="sp" id="watchNote"></span></div>
+          <div class="vars" id="vars"></div>
+        </section>
+        <section class="pane out-pane" aria-label="Output">
+          <div class="pane-h"><span>Output</span><button class="btn quiet sp" id="clearBtn" type="button" style="padding:2px 8px;font-size:.78rem">Clear</button></div>
+          <div class="out" id="out" aria-live="polite"></div>
+        </section>
+      </div>
+    </div>
+    <div class="status"><span id="pos">Line 1, Column 1</span><span class="sp" id="draft"></span></div>
+  </div>
+
+  <section class="app-about" aria-labelledby="about-h">
+    <h2 id="about-h">About this pseudocode editor</h2>
+    <p>Write your logic in plain steps, press Run and read the output. Use Step to move one line at a time and watch each variable change. Your programs run in your browser and are saved only on your device.</p>
+    <div class="ref">
+      <table>
+        <caption class="sr-only" style="position:absolute;left:-999px">Pseudocode syntax reference</caption>
+        <thead><tr><th scope="col">To do this</th><th scope="col">Write this</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Store a value</th><td><code>x = 5</code> &nbsp; <code>SET x TO 5</code> &nbsp; <code>x &lt;- 5</code></td></tr>
+          <tr><th scope="row">Read and show</th><td><code>INPUT x</code> &nbsp; <code>PRINT "Total:", total</code></td></tr>
+          <tr><th scope="row">Decide</th><td><code>IF ... THEN</code>, <code>ELSE IF ... THEN</code>, <code>ELSE</code>, <code>END IF</code></td></tr>
+          <tr><th scope="row">Repeat</th><td><code>WHILE ... END WHILE</code> &nbsp; <code>FOR i FROM 1 TO 10 STEP 2 ... END FOR</code> &nbsp; <code>FOR EACH item IN list ... END FOR</code> &nbsp; <code>REPEAT ... UNTIL ...</code></td></tr>
+          <tr><th scope="row">Functions</th><td><code>FUNCTION add(a, b)</code> ... <code>RETURN a + b</code> ... <code>END FUNCTION</code></td></tr>
+          <tr><th scope="row">Classes and objects</th><td><code>CLASS Name</code> ... <code>FUNCTION init(x)</code> ... <code>SELF.x = x</code> ... <code>END CLASS</code> &nbsp; <code>p = NEW Name(5)</code> &nbsp; <code>p.x</code> &nbsp; <code>p.method()</code></td></tr>
+          <tr><th scope="row">Inheritance</th><td><code>CLASS Dog EXTENDS Animal</code> &nbsp; <code>SUPER.init(name)</code> &nbsp; <code>NOTHING</code> (no object)</td></tr>
+          <tr><th scope="row">Operators</th><td><code>+ - * /</code> &nbsp; <code>DIV</code> (whole division) &nbsp; <code>MOD</code> (remainder) &nbsp; <code>^</code> (power) &nbsp; <code>= != &lt; &gt; &lt;= &gt;=</code> &nbsp; <code>AND OR NOT</code></td></tr>
+          <tr><th scope="row">Lists</th><td><code>nums = [4, 8, 15]</code> &nbsp; <code>nums[0]</code> (positions start at 0) &nbsp; <code>APPEND(nums, 16)</code></td></tr>
+          <tr><th scope="row">Built-in helpers</th><td><code>LENGTH SQRT ABS FLOOR ROUND MIN MAX TEXT NUMBER</code></td></tr>
+          <tr><th scope="row">Comments</th><td><code>// note</code> or <code># note</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>New to pseudocode? Read <a href="/learn/what-is-pseudocode/">what pseudocode is</a>, then try the <a href="/challenges/">35 practice problems</a>.</p>
+  </section>
+
+  <input type="file" id="file" accept=".pseudo,.txt,text/plain" hidden />
+  <div class="overlay" id="overlay" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script>
+    import '../scripts/app.js';
+  </script>
+</Base>

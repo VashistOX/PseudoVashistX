@@ -1,0 +1,27 @@
+---
+import Legal from '../layouts/Legal.astro';
+import Contact from '../components/Contact.astro';
+import { OWNER } from '../lib/site.js';
+---
+<Legal title="Disclaimer" description="Pseudo VashistX is for education. Read what it does not promise, how the ancient-knowledge lessons should be used, and how it relates to YouTube." path="/disclaimer/">
+  <h2>Education only</h2>
+  <p>Everything on this site is for learning. It is not professional, academic, legal or career advice, and we do not promise any exam result, grade or job outcome.</p>
+
+  <h2>Pseudocode style</h2>
+  <p>Pseudocode has no single official standard. The keywords and layout used here are this site's own simple style. Exam boards, universities and textbooks differ, so check your syllabus and adjust your answers to the style your examiner expects.</p>
+
+  <h2>Accuracy of challenges and solutions</h2>
+  <p>The challenges, test cases and worked solutions are checked automatically, and we take care to keep them correct. Mistakes can still happen. If you find one, please tell us and we will fix it.</p>
+
+  <h2>Ancient knowledge lessons</h2>
+  <p>The Wisdom lessons connect ideas from ancient Indian knowledge, such as the work of Pingala, Virahanka and Hemachandra, Baudhayana and Aryabhata, to modern code. They are simplified teaching aids for learners and not scholarly history. Dates, attributions and interpretations are simplified, and scholars may disagree on details. Please check academic sources if you need them for research or for an exam.</p>
+
+  <h2>Relationship with YouTube</h2>
+  <p>Pseudo VashistX is created by the {OWNER.brand} YouTube channel. It is an independent project and is not affiliated with, endorsed by or sponsored by YouTube or Google LLC. YouTube is a trademark of Google LLC.</p>
+
+  <h2>External links</h2>
+  <p>We link to other websites for convenience. We do not control them and are not responsible for what they say or do.</p>
+
+  <h2>Contact</h2>
+  <Contact />
+</Legal>

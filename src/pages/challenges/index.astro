@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import { CHALLENGES } from '../../lib/engine.js';
+import { slugify } from '../../lib/notes.js';
+const jsonLd = [{
+  '@context': 'https://schema.org', '@type': 'ItemList', name: 'Pseudocode practice challenges',
+  itemListElement: CHALLENGES.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.title, url: new URL(`/challenges/${slugify(c.title)}/`, Astro.site).href })),
+}];
+---
+<Base title="35 Pseudocode Practice Problems with Solutions" description="35 pseudocode practice problems for beginners, from even or odd to primes, sorting and classes. Each has test cases, a worked solution and a way to run it in your browser." jsonLd={jsonLd}>
+  <div class="wrap">
+    <header class="page-head">
+      <h1>35 pseudocode practice problems</h1>
+      <p class="lede">Start with simple decisions, move on to loops and digits, then finish with lists and searching. Each problem has test cases, an idea to get you started and a worked solution.</p>
+    </header>
+    <div class="list-rows">
+      {CHALLENGES.map((c, i) => (
+        <a href={`/challenges/${slugify(c.title)}/`}>
+          <span class="no">{i + 1}</span><span class="t">{c.title}</span><span class="go" aria-hidden="true">Open</span>
+          <span class="d">{c.task}</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</Base>
